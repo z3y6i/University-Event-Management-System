@@ -1,8 +1,8 @@
 
 package presentation;
-
 import business.EventRegistrationService;
 import model.Event;
+import model.RegistrationResult;
 import java.util.Scanner;
 public class RegisterForEventUI {
 
@@ -22,6 +22,16 @@ public class RegisterForEventUI {
             System.out.println("4. Exit");
             System.out.print("Enter your choice: ");
 
+            if (!input.hasNextInt()) {
+                if (!input.hasNext()) {
+                    break;
+                }
+
+                System.out.println("Invalid input. Please enter a number.");
+                input.next();
+                choice = 0;
+                continue;
+            }
             choice = input.nextInt();
 
             switch (choice) {
@@ -54,19 +64,58 @@ public class RegisterForEventUI {
 
                 case 3:
                     System.out.print("Enter Student ID: ");
+                    if (!input.hasNextInt()) {
+                        System.out.println("Invalid Student ID.");
+
+                        if (input.hasNext()) {
+                            input.next();
+                        }
+
+                        break;
+                    }
                     int studentId = input.nextInt();
 
                     System.out.print("Enter Event ID: ");
+                    if (!input.hasNextInt()) {
+                        System.out.println("Invalid Event ID.");
+
+                        if (input.hasNext()) {
+                            input.next();
+                        }
+
+                        break;
+                    }
                     int eventId = input.nextInt();
 
-                    boolean success =
-                            service.registerForEvent(studentId, eventId);
+                    RegistrationResult result =
+                            service.registerWithResult(studentId, eventId);
 
-                    if (success) {
-                        System.out.println("Registration Successful!");
-                    } else {
-                        System.out.println(
-                                "Registration Failed! Already registered or invalid ID.");
+                    switch (result) {
+
+                        case SUCCESS:
+                            System.out.println("Registration Successful!");
+                            break;
+
+                        case INVALID_STUDENT_ID:
+                            System.out.println("Student ID must be positive.");
+                            break;
+
+                        case INVALID_EVENT_ID:
+                            System.out.println("Event ID must be positive.");
+                            break;
+
+                        case EVENT_NOT_FOUND:
+                            System.out.println("Event not found.");
+                            break;
+
+                        case ALREADY_REGISTERED:
+                            System.out.println(
+                                    "You are already registered for this event.");
+                            break;
+
+                        case REGISTRATION_FAILED:
+                            System.out.println("Registration failed.");
+                            break;
                     }
                     break;
 

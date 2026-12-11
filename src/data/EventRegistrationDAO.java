@@ -53,24 +53,18 @@ public class EventRegistrationDAO {
 
 
     public boolean registerStudent(Registration registration) {
+        if (registration == null) {
+            return false;
+        }
+        int studentId = registration.getStudentId();
+        int eventId = registration.getEventId();
 
-        // Check if this student already registered for this event
-        for (Registration r : registrations) {
-
-            if (r.getStudentId() == registration.getStudentId()
-                    && r.getEventId() == registration.getEventId()) {
-
-                System.out.println(
-                        "Registration failed! You are already registered for this event.");
-
-                return false;
-            }
+        if (isAlreadyRegistered(studentId, eventId)) {
+            return false;
         }
 
         // Register the student if no duplicate exists
         registrations.add(registration);
-
-        System.out.println("Registration successful!");
         return true;
     }
 

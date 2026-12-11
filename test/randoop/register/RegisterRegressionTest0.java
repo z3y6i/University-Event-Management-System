@@ -3235,12 +3235,9 @@ public class RegisterRegressionTest0 {
         boolean boolean12 = eventRegistrationDAO0.registerStudent(registration10);
         model.Registration registration13 = null;
         // The following exception was thrown during execution in test generation
-        try {
-            boolean boolean14 = eventRegistrationDAO0.registerStudent(registration13);
-            org.junit.Assert.fail("Expected exception of type java.lang.NullPointerException; message: Cannot invoke \"model.Registration.getStudentId()\" because \"registration\" is null");
-        } catch (java.lang.NullPointerException e) {
-            // Expected exception.
-        }
+        org.junit.Assert.assertFalse(
+                eventRegistrationDAO0.registerStudent(null)
+        );
         org.junit.Assert.assertNotNull(eventList1);
         org.junit.Assert.assertNull(event3);
         org.junit.Assert.assertTrue("'" + boolean7 + "' != '" + true + "'", boolean7 == true);
@@ -7742,13 +7739,10 @@ public class RegisterRegressionTest0 {
         boolean boolean27 = eventRegistrationDAO8.registerStudent(registration25);
         boolean boolean28 = eventRegistrationDAO0.registerStudent(registration25);
         model.Registration registration29 = null;
-        // The following exception was thrown during execution in test generation
-        try {
-            boolean boolean30 = eventRegistrationDAO0.registerStudent(registration29);
-            org.junit.Assert.fail("Expected exception of type java.lang.NullPointerException; message: Cannot invoke \"model.Registration.getStudentId()\" because \"registration\" is null");
-        } catch (java.lang.NullPointerException e) {
-            // Expected exception.
-        }
+// Null registration should return false.
+org.junit.Assert.assertFalse(
+                eventRegistrationDAO0.registerStudent(null)
+        );
         org.junit.Assert.assertTrue("'" + boolean3 + "' != '" + false + "'", boolean3 == false);
         org.junit.Assert.assertNotNull(eventList4);
         org.junit.Assert.assertNull(event6);
@@ -8491,12 +8485,9 @@ public class RegisterRegressionTest0 {
         boolean boolean55 = eventRegistrationDAO0.isAlreadyRegistered((int) (byte) 100, (int) '4');
         model.Registration registration56 = null;
         // The following exception was thrown during execution in test generation
-        try {
-            boolean boolean57 = eventRegistrationDAO0.registerStudent(registration56);
-            org.junit.Assert.fail("Expected exception of type java.lang.NullPointerException; message: Cannot invoke \"model.Registration.getStudentId()\" because \"registration\" is null");
-        } catch (java.lang.NullPointerException e) {
-            // Expected exception.
-        }
+        org.junit.Assert.assertFalse(
+                eventRegistrationDAO0.registerStudent(registration56)
+        );
         org.junit.Assert.assertTrue("'" + boolean3 + "' != '" + false + "'", boolean3 == false);
         org.junit.Assert.assertNotNull(eventList4);
         org.junit.Assert.assertTrue("'" + int8 + "' != '" + 0 + "'", int8 == 0);
