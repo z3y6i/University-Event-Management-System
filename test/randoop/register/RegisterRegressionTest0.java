@@ -7739,8 +7739,8 @@ public class RegisterRegressionTest0 {
         boolean boolean27 = eventRegistrationDAO8.registerStudent(registration25);
         boolean boolean28 = eventRegistrationDAO0.registerStudent(registration25);
         model.Registration registration29 = null;
-        // The following exception was thrown during execution in test generation
-        org.junit.Assert.assertFalse(
+// Null registration should return false.
+org.junit.Assert.assertFalse(
                 eventRegistrationDAO0.registerStudent(null)
         );
         org.junit.Assert.assertTrue("'" + boolean3 + "' != '" + false + "'", boolean3 == false);

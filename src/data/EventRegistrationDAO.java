@@ -65,7 +65,6 @@ public class EventRegistrationDAO {
 
         // Register the student if no duplicate exists
         registrations.add(registration);
-        registrations.add(registration);
         return true;
     }
 

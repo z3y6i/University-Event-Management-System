@@ -42,16 +42,17 @@ public class EventRegistrationService {
             return RegistrationResult.EVENT_NOT_FOUND;
         }
 
-        // Check for duplicate registration
-        if (dao.isAlreadyRegistered(studentId, eventId)) {
-            return RegistrationResult.ALREADY_REGISTERED;
-        }
 // Testing GitHub Actions workflow
+
         Registration registration =
                 new Registration(studentId, eventId);
 
         if (dao.registerStudent(registration)) {
             return RegistrationResult.SUCCESS;
+        }
+
+        if (dao.isAlreadyRegistered(studentId, eventId)) {
+            return RegistrationResult.ALREADY_REGISTERED;
         }
 
         return RegistrationResult.REGISTRATION_FAILED;
