@@ -5,13 +5,18 @@ import data.SearchEventRepo;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * Business layer class that contains the logic for searching events.
  *
- * <p>Students can search events by keyword, category, or date. This class
- * gets the events from the data layer and returns only the ones that match.</p>
+ * <p>Students can search events by keyword, category, location, date, date range,
+ * or combine multiple filters. This class gets the events from the data layer
+ * and returns only the ones that match.</p>
  */
 public class SearchEventService {
 
@@ -31,6 +36,15 @@ public class SearchEventService {
     }
 
     /**
+     * Returns all non-null events stored in the repository.
+     *
+     * @return list of all available events
+     */
+    public List<Event> getAllEvents() {
+        return filterEvents(event -> true);
+    }
+
+    /**
      * Finds events whose name or description contains the keyword.
      * The search ignores upper and lower case.
      *
@@ -39,18 +53,9 @@ public class SearchEventService {
      * @throws IllegalArgumentException if the keyword is null or blank
      */
     public List<Event> searchByKeyword(String keyword) {
-        if (keyword == null || keyword.isBlank()) {
-            throw new IllegalArgumentException("Keyword cannot be empty");
-        }
-        String text = keyword.trim().toLowerCase();
-        List<Event> results = new ArrayList<>();
-        for (Event event : repo.getAllEvents()) {
-            if (event.getName().toLowerCase().contains(text)
-                    || event.getDescription().toLowerCase().contains(text)) {
-                results.add(event);
-            }
-        }
-        return results;
+        String normalized = requireNonBlank(keyword, "Keyword cannot be empty")
+                .toLowerCase(Locale.ROOT);
+        return filterEvents(event -> matchesKeyword(event, normalized));
     }
 
     /**
@@ -62,17 +67,21 @@ public class SearchEventService {
      * @throws IllegalArgumentException if the category is null or blank
      */
     public List<Event> searchByCategory(String category) {
-        if (category == null || category.isBlank()) {
-            throw new IllegalArgumentException("Category cannot be empty");
-        }
-        String text = category.trim();
-        List<Event> results = new ArrayList<>();
-        for (Event event : repo.getAllEvents()) {
-            if (event.getCategory().equalsIgnoreCase(text)) {
-                results.add(event);
-            }
-        }
-        return results;
+        String normalized = requireNonBlank(category, "Category cannot be empty");
+        return filterEvents(event -> matchesCategory(event, normalized));
+    }
+
+    /**
+     * Finds events whose location contains the given text, ignoring upper and lower case.
+     *
+     * @param location the location text to search for, e.g. "Lab" or "Main Hall"
+     * @return the matching events, or an empty list if none match
+     * @throws IllegalArgumentException if the location is null or blank
+     */
+    public List<Event> searchByLocation(String location) {
+        String normalized = requireNonBlank(location, "Location cannot be empty")
+                .toLowerCase(Locale.ROOT);
+        return filterEvents(event -> containsIgnoreCase(event.getLocation(), normalized));
     }
 
     /**
@@ -86,12 +95,124 @@ public class SearchEventService {
         if (date == null) {
             throw new IllegalArgumentException("Date cannot be empty");
         }
+        return filterEvents(event -> date.equals(event.getDate()));
+    }
+
+    /**
+     * Finds events taking place within the given date range (inclusive), sorted by date.
+     *
+     * @param startDate the start of the date range (inclusive)
+     * @param endDate   the end of the date range (inclusive)
+     * @return matching events sorted chronologically, or an empty list if none match
+     * @throws IllegalArgumentException if either date is null or startDate is after endDate
+     */
+    public List<Event> searchByDateRange(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException("Start date and end date cannot be null");
+        }
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Start date cannot be after end date");
+        }
+        List<Event> results = filterEvents(event -> {
+            LocalDate eventDate = event.getDate();
+            return eventDate != null && !eventDate.isBefore(startDate) && !eventDate.isAfter(endDate);
+        });
+        results.sort(Comparator.comparing(Event::getDate));
+        return results;
+    }
+
+    /**
+     * Finds events taking place on or after the given date, sorted chronologically.
+     *
+     * @param fromDate the earliest date to include
+     * @return upcoming events sorted by date, or an empty list if none match
+     * @throws IllegalArgumentException if fromDate is null
+     */
+    public List<Event> searchUpcomingEvents(LocalDate fromDate) {
+        if (fromDate == null) {
+            throw new IllegalArgumentException("Date cannot be empty");
+        }
+        List<Event> results = filterEvents(event ->
+                event.getDate() != null && !event.getDate().isBefore(fromDate));
+        results.sort(Comparator.comparing(Event::getDate));
+        return results;
+    }
+
+    /**
+     * Searches events using any combination of optional filters.
+     * Null or blank parameters are ignored. If all filters are omitted, all events are returned.
+     *
+     * @param keyword  optional keyword to match in name or description
+     * @param category optional exact category name (case-insensitive)
+     * @param date     optional exact event date
+     * @return events matching all provided filters
+     */
+    public List<Event> searchEvents(String keyword, String category, LocalDate date) {
+        String normalizedKeyword = isBlank(keyword) ? null : keyword.trim().toLowerCase(Locale.ROOT);
+        String normalizedCategory = isBlank(category) ? null : category.trim();
+
+        return filterEvents(event ->
+                (normalizedKeyword == null || matchesKeyword(event, normalizedKeyword))
+                        && (normalizedCategory == null || matchesCategory(event, normalizedCategory))
+                        && (date == null || date.equals(event.getDate())));
+    }
+
+    /**
+     * Returns all distinct, non-blank event categories sorted alphabetically.
+     *
+     * @return sorted list of available categories
+     */
+    public List<String> getAvailableCategories() {
+        List<Event> events = repo.getAllEvents();
+        if (events == null) {
+            return new ArrayList<>();
+        }
+        return events.stream()
+                .filter(Objects::nonNull)
+                .map(Event::getCategory)
+                .filter(category -> !isBlank(category))
+                .map(String::trim)
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+    }
+
+    private List<Event> filterEvents(Predicate<Event> criteria) {
+        List<Event> events = repo.getAllEvents();
         List<Event> results = new ArrayList<>();
-        for (Event event : repo.getAllEvents()) {
-            if (date.equals(event.getDate())) {
+        if (events == null) {
+            return results;
+        }
+        for (Event event : events) {
+            if (event != null && criteria.test(event)) {
                 results.add(event);
             }
         }
         return results;
+    }
+
+    private static boolean matchesKeyword(Event event, String normalizedKeyword) {
+        return containsIgnoreCase(event.getName(), normalizedKeyword)
+                || containsIgnoreCase(event.getDescription(), normalizedKeyword);
+    }
+
+    private static boolean matchesCategory(Event event, String normalizedCategory) {
+        String category = event.getCategory();
+        return category != null && category.trim().equalsIgnoreCase(normalizedCategory);
+    }
+
+    private static boolean containsIgnoreCase(String field, String normalizedQuery) {
+        return field != null && field.toLowerCase(Locale.ROOT).contains(normalizedQuery);
+    }
+
+    private static String requireNonBlank(String value, String errorMessage) {
+        if (isBlank(value)) {
+            throw new IllegalArgumentException(errorMessage);
+        }
+        return value.trim();
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }

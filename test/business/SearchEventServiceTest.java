@@ -165,4 +165,95 @@ class SearchEventServiceTest {
         assertEquals(List.of(1, 4, 7), ids(serviceWithNewEvent.searchByCategory("Technology")));
         assertEquals(List.of(7), ids(serviceWithNewEvent.searchByDate(LocalDate.of(2026, 11, 15))));
     }
+
+    // ----- getAllEvents & null safety -----
+
+    @Test
+    void getAllEventsReturnsAllStoredEvents() {
+        assertEquals(List.of(1, 2, 3, 4, 5, 6), ids(service.getAllEvents()));
+    }
+
+    @Test
+    void searchSafelyIgnoresEventsWithNullFields() {
+        SearchEventRepo repo = new SearchEventRepo();
+        repo.addEvent(new Event(99, null, null, null, null, null, 10));
+        SearchEventService nullSafeService = new SearchEventService(repo);
+
+        assertEquals(List.of(1), ids(nullSafeService.searchByKeyword("workshop")));
+        assertEquals(List.of(1, 4), ids(nullSafeService.searchByCategory("Technology")));
+        assertEquals(List.of(1), ids(nullSafeService.searchByLocation("Room 2051")));
+        assertEquals(List.of(1), ids(nullSafeService.searchByDate(LocalDate.of(2026, 11, 5))));
+    }
+
+    // ----- searchByLocation -----
+
+    @Test
+    void searchByLocationMatchesPartialIgnoringCaseAndSpaces() {
+        assertEquals(List.of(1, 4), ids(service.searchByLocation("  building s40  ")));
+    }
+
+    @Test
+    void searchByBlankLocationThrowsException() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.searchByLocation("   "));
+        assertEquals("Location cannot be empty", e.getMessage());
+    }
+
+    // ----- searchByDateRange -----
+
+    @Test
+    void searchByDateRangeIncludesBoundariesAndSortsChronologically() {
+        SearchEventRepo repo = new SearchEventRepo();
+        repo.addEvent(new Event(7, "Earlier Tech", "Technology", LocalDate.of(2026, 11, 10),
+                "Lab 2", "Tech session", 30));
+        SearchEventService customService = new SearchEventService(repo);
+
+        assertEquals(List.of(1, 7, 2),
+                ids(customService.searchByDateRange(LocalDate.of(2026, 11, 5), LocalDate.of(2026, 11, 12))));
+    }
+
+    @Test
+    void searchByDateRangeWithInvalidBoundsThrowsException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.searchByDateRange(null, LocalDate.of(2026, 11, 12)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.searchByDateRange(LocalDate.of(2026, 11, 12), null));
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.searchByDateRange(LocalDate.of(2026, 11, 20), LocalDate.of(2026, 11, 10)));
+        assertEquals("Start date cannot be after end date", e.getMessage());
+    }
+
+    // ----- searchUpcomingEvents -----
+
+    @Test
+    void searchUpcomingEventsReturnsEventsOnOrAfterDateSorted() {
+        assertEquals(List.of(5, 6), ids(service.searchUpcomingEvents(LocalDate.of(2026, 12, 3))));
+    }
+
+    @Test
+    void searchUpcomingEventsWithNullDateThrowsException() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.searchUpcomingEvents(null));
+        assertEquals("Date cannot be empty", e.getMessage());
+    }
+
+    // ----- combined searchEvents -----
+
+    @Test
+    void searchEventsCombinesProvidedFiltersAndIgnoresOmittedOnes() {
+        assertEquals(List.of(4),
+                ids(service.searchEvents("cyber", "technology", LocalDate.of(2026, 11, 20))));
+        assertEquals(List.of(3, 4),
+                ids(service.searchEvents("  ", null, LocalDate.of(2026, 11, 20))));
+        assertEquals(List.of(1, 2, 3, 4, 5, 6),
+                ids(service.searchEvents(null, "", null)));
+    }
+
+    // ----- getAvailableCategories -----
+
+    @Test
+    void getAvailableCategoriesReturnsDistinctSortedCategories() {
+        assertEquals(List.of("Career", "Culture", "Sports", "Technology"),
+                service.getAvailableCategories());
+    }
 }
