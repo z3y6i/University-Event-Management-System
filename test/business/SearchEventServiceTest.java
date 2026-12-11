@@ -247,6 +247,10 @@ class SearchEventServiceTest {
                 ids(service.searchEvents("  ", null, LocalDate.of(2026, 11, 20))));
         assertEquals(List.of(1, 2, 3, 4, 5, 6),
                 ids(service.searchEvents(null, "", null)));
+        assertEquals(List.of(4),
+                ids(service.searchEvents(null, "Technology", "Auditorium", LocalDate.of(2026, 11, 20))));
+        assertEquals(List.of(1, 4),
+                ids(service.searchEvents(null, "  ", "Building S40", null)));
     }
 
     // ----- getAvailableCategories -----
@@ -255,5 +259,22 @@ class SearchEventServiceTest {
     void getAvailableCategoriesReturnsDistinctSortedCategories() {
         assertEquals(List.of("Career", "Culture", "Sports", "Technology"),
                 service.getAvailableCategories());
+    }
+
+    @Test
+    void getAvailableCategoriesDeduplicatesCaseInsensitivelyAndIgnoresNullOrBlank() {
+        SearchEventRepo repo = new SearchEventRepo();
+        repo.addEvent(new Event(7, "ML Meetup", "  technology  ", LocalDate.of(2026, 11, 25),
+                "Lab 3", "Machine learning talk", 40));
+        repo.addEvent(new Event(8, "Null Category Event", null, LocalDate.of(2026, 11, 26),
+                "Lab 4", "No category", 20));
+        repo.addEvent(new Event(9, "Blank Category Event", "   ", LocalDate.of(2026, 11, 27),
+                "Lab 5", "Blank category", 20));
+        repo.addEvent(new Event(10, "Duplicate Sports", "SPORTS", LocalDate.of(2026, 11, 28),
+                "Gym", "Sports event", 50));
+
+        SearchEventService customService = new SearchEventService(repo);
+        assertEquals(List.of("Career", "Culture", "Sports", "Technology"),
+                customService.getAvailableCategories());
     }
 }

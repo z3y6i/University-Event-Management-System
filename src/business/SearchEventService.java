@@ -8,7 +8,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 
 /**
@@ -148,17 +149,35 @@ public class SearchEventService {
      * @return events matching all provided filters
      */
     public List<Event> searchEvents(String keyword, String category, LocalDate date) {
+        return searchEvents(keyword, category, null, date);
+    }
+
+    /**
+     * Searches events using any combination of optional filters, including location.
+     * Null or blank parameters are ignored. If all filters are omitted, all events are returned.
+     *
+     * @param keyword  optional keyword to match in name or description
+     * @param category optional exact category name (case-insensitive)
+     * @param location optional partial location text (case-insensitive)
+     * @param date     optional exact event date
+     * @return events matching all provided filters
+     */
+    public List<Event> searchEvents(String keyword, String category, String location, LocalDate date) {
         String normalizedKeyword = isBlank(keyword) ? null : keyword.trim().toLowerCase(Locale.ROOT);
         String normalizedCategory = isBlank(category) ? null : category.trim();
+        String normalizedLocation = isBlank(location) ? null : location.trim().toLowerCase(Locale.ROOT);
 
         return filterEvents(event ->
                 (normalizedKeyword == null || matchesKeyword(event, normalizedKeyword))
                         && (normalizedCategory == null || matchesCategory(event, normalizedCategory))
+                        && (normalizedLocation == null || containsIgnoreCase(event.getLocation(), normalizedLocation))
                         && (date == null || date.equals(event.getDate())));
     }
 
     /**
      * Returns all distinct, non-blank event categories sorted alphabetically.
+     * Categories differing only in capitalization (e.g. "Technology" and "technology")
+     * are treated as the same category.
      *
      * @return sorted list of available categories
      */
@@ -167,14 +186,13 @@ public class SearchEventService {
         if (events == null) {
             return new ArrayList<>();
         }
-        return events.stream()
-                .filter(Objects::nonNull)
-                .map(Event::getCategory)
-                .filter(category -> !isBlank(category))
-                .map(String::trim)
-                .distinct()
-                .sorted(String.CASE_INSENSITIVE_ORDER)
-                .toList();
+        Set<String> categories = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Event event : events) {
+            if (event != null && !isBlank(event.getCategory())) {
+                categories.add(event.getCategory().trim());
+            }
+        }
+        return new ArrayList<>(categories);
     }
 
     private List<Event> filterEvents(Predicate<Event> criteria) {
