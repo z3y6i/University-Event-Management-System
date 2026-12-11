@@ -1,4 +1,4 @@
-//hello
+
 package business;
 
 import data.RegistrationRepository;
@@ -6,7 +6,7 @@ import data.RegistrationRepository;
 public class CancelRegistrationService {
 
     // Connects the business layer with the data layer
-    private RegistrationRepository repository;
+    private final RegistrationRepository repository;
 
     // Constructor receives the registration repository
     public CancelRegistrationService(RegistrationRepository repository) {
@@ -15,22 +15,12 @@ public class CancelRegistrationService {
 
     // Checks if the student ID is valid
     public boolean isValidStudentId(String studentId) {
-
-        if (studentId == null || studentId.isBlank()) {
-            return false;
-        }
-
-        return studentId.matches("[0-9]+");
+        return studentId != null && studentId.matches("[0-9]+");
     }
 
     // Checks if the event ID is valid
     public boolean isValidEventId(String eventId) {
-
-        if (eventId == null || eventId.isBlank()) {
-            return false;
-        }
-
-        return eventId.matches("EV[0-9]+");
+        return eventId != null && eventId.matches("EV[0-9]+");
     }
 
     // Checks if the student has an existing registration
