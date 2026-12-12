@@ -37,7 +37,7 @@ public class CancelRegistrationUITest {
     // Tests successful cancellation from the UI
     @Test
     void testSuccessfulCancellation() {
-        String output = runProgram("1\n202308643\nEV001\nyes\n");
+        String output = runProgram("1\n202308643\n1\nyes\n");
 
         assertTrue(output.contains(
                 "Registration cancelled successfully!"));
@@ -46,7 +46,7 @@ public class CancelRegistrationUITest {
     // Tests cancellation without confirmation
     @Test
     void testCancellationNotConfirmed() {
-        String output = runProgram("1\n202308643\nEV001\nno\n");
+        String output = runProgram("1\n202308643\n1\nno\n");
 
         assertTrue(output.contains("Cancellation cancelled."));
     }
@@ -54,7 +54,7 @@ public class CancelRegistrationUITest {
     // Tests an invalid student ID
     @Test
     void testInvalidStudentId() {
-        String output = runProgram("1\nABC\nEV001\n");
+        String output = runProgram("1\nABC\n1\n");
 
         assertTrue(output.contains("Invalid ID!"));
     }
@@ -62,7 +62,7 @@ public class CancelRegistrationUITest {
     // Tests a registration that does not exist
     @Test
     void testRegistrationNotFound() {
-        String output = runProgram("1\n202308643\nEV999\n");
+        String output = runProgram("1\n202308643\n999\n");
 
         assertTrue(output.contains("Registration not found!"));
     }
@@ -72,7 +72,7 @@ public class CancelRegistrationUITest {
     void testViewRegistrations() {
         String output = runProgram("2\n");
 
-        assertTrue(output.contains("202308643:EV001"));
+        assertTrue(output.contains("202308643:1"));
     }
 
     // Tests an invalid menu choice
