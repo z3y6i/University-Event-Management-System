@@ -32,7 +32,7 @@ public class CreateEventServiceTest {
                 "Workshop",
                 "Java Basics",
                 "Lab 1",
-                LocalDate.of(2026, 5, 5),
+                LocalDate.now().plusDays(7),
                 0
         );
 
