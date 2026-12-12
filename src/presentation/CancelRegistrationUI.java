@@ -16,8 +16,8 @@ public class CancelRegistrationUI {
                 new CancelRegistrationService(repository);
 
         // Add sample registrations
-        repository.addRegistration("202308643", "EV001");
-        repository.addRegistration("202300111", "EV001");
+        repository.addRegistration("202308643", "1");
+        repository.addRegistration("202300111", "1");
 
         // Display the menu
         System.out.println("=== Cancel Registration System ===");
