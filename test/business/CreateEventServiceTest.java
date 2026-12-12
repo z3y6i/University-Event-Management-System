@@ -16,8 +16,7 @@ public class CreateEventServiceTest {
                 "Workshop",
                 "Java Basics",
                 "Lab 1",
-                LocalDate.of(2026, 5, 5),
-                30
+                LocalDate.now().plusDays(7),                30
         );
 
         assertTrue(result);
