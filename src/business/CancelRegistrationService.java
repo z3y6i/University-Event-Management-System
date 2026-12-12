@@ -10,18 +10,21 @@ public class CancelRegistrationService {
 
     // Constructor receives the registration repository
     public CancelRegistrationService(RegistrationRepository repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException("Repository cannot be null");
+        }
         this.repository = repository;
     }
 
     // Checks if the student ID is valid
     public boolean isValidStudentId(String studentId) {
-        return studentId != null && studentId.matches("[0-9]+");
+        return studentId != null && studentId.matches("0*[1-9][0-9]*");
     }
+
 
     // Checks if the event ID is valid
     public boolean isValidEventId(String eventId) {
-        return eventId != null && eventId.matches("EV[0-9]+");
-    }
+        return eventId != null && eventId.matches("0*[1-9][0-9]*");    }
 
     // Checks if the student has an existing registration
     public boolean checkRegistration(String studentId, String eventId) {
