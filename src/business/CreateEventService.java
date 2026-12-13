@@ -50,8 +50,8 @@ public class CreateEventService {
             return false;
         }
 
-        // Validate date
-        if (eventDate == null) {
+        // Validate date to prevent creating events in the past
+        if (eventDate == null || eventDate.isBefore(LocalDate.now())) {
             return false;
         }
 
